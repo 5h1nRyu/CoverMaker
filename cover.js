@@ -6,6 +6,9 @@
   const measurer = document.createElement('canvas').getContext('2d');
   const stage = document.querySelector('#stage');
   const selection = document.querySelector('#selection');
+  const gridOverlay = document.querySelector('#grid-overlay');
+  const gridToggle = document.querySelector('#grid-snap');
+  const gridInput = document.querySelector('#grid-size');
   const dimensions = document.querySelector('#dimensions');
   const exportButton = document.querySelector('#export');
   const imageInput = document.querySelector('#image-input');
@@ -64,6 +67,7 @@
   let portraitMask = null;
   let selectedId = null;
   let gesture = null;
+  let gridSize = gridInput.valueAsNumber;
   let pendingUpload = 0;
   let uploadSequence = 0;
 
@@ -197,7 +201,15 @@
     for (const button of ratioButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.ratio === key));
     }
+    updateGrid();
     render();
+  }
+
+  function updateGrid() {
+    gridInput.disabled = !gridToggle.checked;
+    gridOverlay.hidden = !gridToggle.checked || !gesture || Boolean(gesture.resize);
+    gridOverlay.style.setProperty('--grid-width', `${gridSize / scene.width * 100}%`);
+    gridOverlay.style.setProperty('--grid-height', `${gridSize / scene.height * 100}%`);
   }
 
   function eventPoint(event) {
@@ -230,13 +242,20 @@
     return Math.min(Math.max(value, min), max);
   }
 
-  function moveLayer(id, x, y) {
+  function constrainPosition(value, min, max, step) {
+    if (!step) return clamp(value, min, max);
+    // Clamp to grid intersections inside the allowed range, including at the canvas edges.
+    return clamp(Math.round(value / step), Math.ceil(min / step), Math.floor(max / step)) * step;
+  }
+
+  function moveLayer(id, x, y, snap = false) {
     const layer = scene.layers[id];
     const box = bounds(id);
     const visibleX = Math.min(44, box.width);
     const visibleY = Math.min(44, box.height);
-    layer.x = clamp(x, visibleX - box.width, scene.width - visibleX);
-    layer.y = clamp(y, visibleY - box.height, scene.height - visibleY);
+    const step = snap && gridToggle.checked ? gridSize : 0;
+    layer.x = constrainPosition(x, visibleX - box.width, scene.width - visibleX, step);
+    layer.y = constrainPosition(y, visibleY - box.height, scene.height - visibleY, step);
   }
 
   function startGesture(event) {
@@ -264,6 +283,7 @@
       };
     }
 
+    updateGrid();
     event.preventDefault();
     canvas.focus({ preventScroll: true });
     stage.setPointerCapture(event.pointerId);
@@ -281,7 +301,9 @@
     const dy = point.y - gesture.point.y;
     const { id, box, scale, resize } = gesture;
     if (!resize) {
-      moveLayer(id, box.x + dx, box.y + dy);
+      if (!gesture.moved && dx === 0 && dy === 0) return;
+      gesture.moved = true;
+      moveLayer(id, box.x + dx, box.y + dy, true);
     } else {
       // Project the pointer displacement onto the starting diagonal to scale both axes equally.
       const { cornerX, cornerY, anchorX, anchorY, vectorX, vectorY } = resize;
@@ -300,6 +322,7 @@
   function endGesture(pointerId) {
     if (gesture?.pointerId !== pointerId) return;
     gesture = null;
+    updateGrid();
     if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
   }
 
@@ -428,6 +451,16 @@
   colorPicker.addEventListener('input', () => {
     colorHex.value = colorPicker.value;
     setTheme(colorHex.value);
+  });
+
+  gridToggle.addEventListener('change', updateGrid);
+  gridInput.addEventListener('input', () => {
+    if (!gridInput.validity.valid || !Number.isInteger(gridInput.valueAsNumber)) return;
+    gridSize = gridInput.valueAsNumber;
+    updateGrid();
+  });
+  gridInput.addEventListener('blur', () => {
+    gridInput.value = String(gridSize);
   });
 
   const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };

@@ -23,13 +23,24 @@
   <main class="editor">
     <section class="workspace" aria-label="封面预览">
       <div class="preview-bar">
-        <span>封面预览</span>
-        <output id="dimensions" aria-label="导出尺寸">1920 × 1080 px</output>
+        <div class="preview-meta">
+          <span>封面预览</span>
+          <output id="dimensions" aria-label="导出尺寸">1920 × 1080 px</output>
+        </div>
+        <div class="grid-controls" role="group" aria-label="网格设置">
+          <label><input type="checkbox" id="grid-snap" checked>网格吸附</label>
+          <label>
+            间距
+            <input type="number" id="grid-size" aria-label="网格间距（像素）" min="1" max="500" step="1" value="20">
+            px
+          </label>
+        </div>
       </div>
       <div class="viewport">
         <div class="stage" id="stage">
           <canvas id="cover" width="1920" height="1080" tabindex="0"
                   aria-label="视频封面画布" aria-describedby="canvas-hint"></canvas>
+          <div id="grid-overlay" class="grid-overlay" aria-hidden="true" hidden></div>
           <div id="selection" class="selection" aria-hidden="true" hidden>
             <span class="handle" data-x="0" data-y="0"></span>
             <span class="handle" data-x="1" data-y="0"></span>

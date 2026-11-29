@@ -133,6 +133,7 @@ h1 span {
 
 .preview-bar {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px 12px;
@@ -141,6 +142,40 @@ h1 span {
   font-size: 13px;
   font-weight: 700;
 }
+
+.preview-meta,
+.grid-controls,
+.grid-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-meta,
+.grid-controls { flex-wrap: wrap; }
+
+.grid-controls {
+  gap: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.grid-controls input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--highlight);
+}
+
+.grid-controls input[type="number"] {
+  width: 66px;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #23201e;
+  color: inherit;
+}
+
+.grid-controls input:disabled { opacity: .55; }
 
 .preview-bar output,
 .hint {
@@ -174,6 +209,20 @@ canvas {
 }
 
 canvas.can-move { cursor: move; }
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --grid-line: #22649c66;
+  --grid-stroke-x: min(1px, calc(var(--grid-width) * .12));
+  --grid-stroke-y: min(1px, calc(var(--grid-height) * .12));
+  background-image:
+    repeating-linear-gradient(to right,
+      var(--grid-line) 0 var(--grid-stroke-x), transparent var(--grid-stroke-x) var(--grid-width)),
+    repeating-linear-gradient(to bottom,
+      var(--grid-line) 0 var(--grid-stroke-y), transparent var(--grid-stroke-y) var(--grid-height));
+}
 
 .selection {
   position: absolute;
