@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#22201f">
+  <title>CoverMaker · 视频封面编辑器</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./cover.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>CoverMaker <span>视频封面编辑器</span></h1>
+    <div class="toolbar">
+      <div class="ratio-control" role="group" aria-label="封面画幅">
+        <button type="button" data-ratio="wide" aria-pressed="true">16∶9</button>
+        <button type="button" data-ratio="classic" aria-pressed="false">4∶3</button>
+      </div>
+      <button type="button" id="export" class="primary" disabled>导出 PNG</button>
+    </div>
+  </header>
+
+  <main class="editor">
+    <section class="workspace" aria-label="封面预览">
+      <div class="preview-bar">
+        <span>封面预览</span>
+        <output id="dimensions" aria-label="导出尺寸">1920 × 1080 px</output>
+      </div>
+      <div class="viewport">
+        <div class="stage" id="stage">
+          <canvas id="cover" width="1920" height="1080" tabindex="0"
+                  aria-label="视频封面画布" aria-describedby="canvas-hint"></canvas>
+          <div id="selection" class="selection" aria-hidden="true" hidden>
+            <span class="handle" data-x="0" data-y="0"></span>
+            <span class="handle" data-x="1" data-y="0"></span>
+            <span class="handle" data-x="0" data-y="1"></span>
+            <span class="handle" data-x="1" data-y="1"></span>
+          </div>
+        </div>
+      </div>
+      <p class="hint" id="canvas-hint">拖动选中的元素移动，拖动四角等比例缩放。也可用方向键微调。</p>
+    </section>
+
+    <aside class="panel" aria-label="封面设置">
+      <section aria-labelledby="text-heading">
+        <h2 id="text-heading">文字</h2>
+        <div class="text-fields">
+          <div class="text-row">
+            <button type="button" class="layer" data-layer="title" aria-label="选中主标题" aria-pressed="false">主标题</button>
+            <input type="text" data-text="title" aria-label="主标题内容" value="M.LEAGUE">
+          </div>
+          <div class="text-row">
+            <button type="button" class="layer" data-layer="season" aria-label="选中赛季" aria-pressed="false">赛季</button>
+            <input type="text" data-text="season" aria-label="赛季内容" value="26-27赛季">
+          </div>
+          <div class="text-row">
+            <button type="button" class="layer" data-layer="month" aria-label="选中月份" aria-pressed="false">月份</button>
+            <input type="text" data-text="month" aria-label="月份内容" value="11月">
+          </div>
+          <div class="text-row">
+            <button type="button" class="layer" data-layer="subtitle" aria-label="选中副标题" aria-pressed="false">副标题</button>
+            <input type="text" data-text="subtitle" aria-label="副标题内容" value="队伍积分演变">
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="theme-heading">
+        <h2 id="theme-heading">主题色</h2>
+        <div class="color-row">
+          <input type="color" id="color-picker" aria-label="选择主题色" value="#d76209">
+          <input type="text" id="color-hex" aria-label="主题色十六进制色值" aria-describedby="color-error"
+                 value="#d76209" spellcheck="false" autocomplete="off">
+        </div>
+        <p class="error" id="color-error" hidden>请输入六位色值，例如 #d76209。</p>
+      </section>
+
+      <section aria-labelledby="layers-heading">
+        <h2 id="layers-heading">图层</h2>
+        <div class="layer-row">
+          <button type="button" class="layer" data-layer="trapezoid" aria-pressed="false">渐变梯形</button>
+          <button type="button" class="layer" data-layer="portrait" aria-pressed="false">图片</button>
+        </div>
+        <button type="button" id="upload" class="upload">更换图片</button>
+        <input id="image-input" type="file" accept="image/*" hidden>
+        <p class="status" id="status" role="status"></p>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
+
