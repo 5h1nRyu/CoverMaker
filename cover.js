@@ -207,7 +207,7 @@
 
   function updateGrid() {
     gridInput.disabled = !gridToggle.checked;
-    gridOverlay.hidden = !gridToggle.checked || !gesture || Boolean(gesture.resize);
+    gridOverlay.hidden = !gridToggle.checked || !gesture;
     gridOverlay.style.setProperty('--grid-width', `${gridSize / scene.width * 100}%`);
     gridOverlay.style.setProperty('--grid-height', `${gridSize / scene.height * 100}%`);
   }
@@ -246,6 +246,26 @@
     if (!step) return clamp(value, min, max);
     // Clamp to grid intersections inside the allowed range, including at the canvas edges.
     return clamp(Math.round(value / step), Math.ceil(min / step), Math.floor(max / step)) * step;
+  }
+
+  function snapResizeScale(scale, minScale, maxScale, axes) {
+    // The dragged corner travels along a diagonal. A grid line on either axis
+    // can snap the corner without moving the opposite corner or changing the aspect ratio.
+    let closest = null;
+    for (const [anchor, length] of axes) {
+      const first = anchor + length * minScale;
+      const last = anchor + length * maxScale;
+      const min = Math.min(first, last);
+      const max = Math.max(first, last);
+      if (Math.ceil(min / gridSize) > Math.floor(max / gridSize)) continue;
+
+      const position = constrainPosition(anchor + length * scale, min, max, gridSize);
+      const candidate = clamp((position - anchor) / length, minScale, maxScale);
+      if (closest === null || Math.abs(candidate - scale) < Math.abs(closest - scale)) {
+        closest = candidate;
+      }
+    }
+    return closest ?? scale;
   }
 
   function moveLayer(id, x, y, snap = false) {
@@ -299,10 +319,10 @@
 
     const dx = point.x - gesture.point.x;
     const dy = point.y - gesture.point.y;
+    if (!gesture.moved && dx === 0 && dy === 0) return;
+    gesture.moved = true;
     const { id, box, scale, resize } = gesture;
     if (!resize) {
-      if (!gesture.moved && dx === 0 && dy === 0) return;
-      gesture.moved = true;
       moveLayer(id, box.x + dx, box.y + dy, true);
     } else {
       // Project the pointer displacement onto the starting diagonal to scale both axes equally.
@@ -312,7 +332,9 @@
       const minScale = Math.min(1, 22 / Math.min(size.width, size.height));
       const maxScale = 6000 / Math.max(size.width, size.height);
       const layer = scene.layers[id];
-      layer.scale = clamp(scale * (1 + projection), minScale, maxScale);
+      const targetScale = clamp(scale * (1 + projection), minScale, maxScale);
+      const axes = [[anchorX, vectorX / scale], [anchorY, vectorY / scale]];
+      layer.scale = gridToggle.checked ? snapResizeScale(targetScale, minScale, maxScale, axes) : targetScale;
       layer.x = anchorX - (1 - cornerX) * size.width * layer.scale;
       layer.y = anchorY - (1 - cornerY) * size.height * layer.scale;
     }
